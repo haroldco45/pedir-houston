@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Bocados — Haz tu Pedido</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --negro: #0a0a0a;
+    --rojo: #e8003d;
+    --rosa: #ff2d6b;
+    --blanco: #f5f0eb;
+    --gris: #1a1a1a;
+    --gris2: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--negro);
+    color: var(--blanco);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 40px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  header {
+    width: 100%;
+    background: linear-gradient(180deg, #111 0%, var(--negro) 100%);
+    padding: 28px 20px 20px;
+    text-align: center;
+    position: relative;
+    border-bottom: 2px solid var(--rojo);
+    z-index: 1;
+  }
+
+  .logo-boca {
+    font-size: 44px;
+    line-height: 1;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 0 12px var(--rosa));
+    animation: pulso 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulso {
+    0%, 100% { filter: drop-shadow(0 0 8px var(--rosa)); }
+    50% { filter: drop-shadow(0 0 22px var(--rosa)); }
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 52px;
+    letter-spacing: 4px;
+    color: var(--blanco);
+    line-height: 1;
+    text-shadow: 2px 2px 0 var(--rojo);
+  }
+
+  header p {
+    font-size: 13px;
+    color: #888;
+    margin-top: 6px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .card {
+    background: var(--gris);
+    border: 1px solid #2e2e2e;
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin: 28px 16px 0;
+    width: calc(100% - 32px);
+    max-width: 440px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--rosa);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title span { font-size: 22px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 6px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--gris2);
+    border: 1.5px solid #333;
+    border-radius: 10px;
+    color: var(--blanco);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--rosa);
+    box-shadow: 0 0 0 3px rgba(255,45,107,0.15);
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #555;
+  }
+
+  textarea { resize: none; height: 90px; }
+
+  select option { background: var(--gris2); }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #333, transparent);
+    margin: 4px 0 20px;
+  }
+
+  .btn-pedir {
+    width: 100%;
+    background: linear-gradient(135deg, var(--rojo) 0%, var(--rosa) 100%);
+    color: #fff;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 24px;
+    letter-spacing: 3px;
+    border: none;
+    border-radius: 14px;
+    padding: 18px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 24px rgba(232,0,61,0.4);
+  }
+
+  .btn-pedir::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .btn-pedir:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 10px rgba(232,0,61,0.3);
+  }
+
+  .btn-pedir svg {
+    width: 28px;
+    height: 28px;
+    fill: #fff;
+    flex-shrink: 0;
+  }
+
+  .info-pago {
+    background: #111;
+    border: 1px solid #222;
+    border-left: 3px solid var(--rosa);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    color: #aaa;
+    line-height: 1.7;
+    margin-top: 20px;
+  }
+
+  .info-pago strong { color: var(--blanco); font-weight: 700; }
+  .info-pago .cuenta { color: var(--rosa); font-weight: 700; font-size: 13px; }
+
+  footer {
+    margin-top: 32px;
+    font-size: 11px;
+    color: #444;
+    text-align: center;
+    letter-spacing: 0.5px;
+    z-index: 1;
+    padding: 0 20px;
+  }
+
+  .shake {
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .error-msg {
+    color: var(--rosa);
+    font-size: 12px;
+    margin-top: -12px;
+    margin-bottom: 10px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-boca">👄</div>
+  <h1>A Bocados</h1>
+  <p>Haz tu pedido por WhatsApp</p>
+</header>
+
+<div class="card">
+  <div class="card-title"><span>🍔</span> Tus datos</div>
+
+  <label>Nombre completo *</label>
+  <input type="text" id="nombre" placeholder="¿Cómo te llamas?" maxlength="60">
+  <div class="error-msg" id="err-nombre">Por favor ingresa tu nombre.</div>
+
+  <label>WhatsApp / Teléfono *</label>
+  <input type="tel" id="telefono" placeholder="Ej: 310 000 0000" maxlength="15">
+  <div class="error-msg" id="err-telefono">Por favor ingresa tu teléfono.</div>
+
+  <label>Dirección de entrega *</label>
+  <input type="text" id="direccion" placeholder="Calle, barrio, referencia..." maxlength="120">
+  <div class="error-msg" id="err-direccion">Por favor ingresa tu dirección.</div>
+
+  <label>¿Qué quieres pedir? *</label>
+  <textarea id="pedido" placeholder="Ej: 2 hamburguesas clásicas, sin cebolla, con papas..."></textarea>
+  <div class="error-msg" id="err-pedido">Cuéntanos qué deseas pedir.</div>
+
+  <label>Método de pago</label>
+  <select id="pago">
+    <option value="">— Selecciona —</option>
+    <option value="Nequi 311 354 1303">Nequi</option>
+    <option value="Bancolombia Ahorros 371 0000 1474">Bancolombia</option>
+    <option value="BBVA Corriente 027 101 6024">BBVA</option>
+    <option value="Efectivo">Efectivo</option>
+  </select>
+
+  <div class="divider"></div>
+
+  <button class="btn-pedir" onclick="enviarPedido()">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+    ENVIAR PEDIDO
+  </button>
+
+  <div class="info-pago">
+    💳 <strong>Métodos de pago:</strong><br>
+    <span class="cuenta">BBVA Corriente:</span> 027 101 6024<br>
+    <span class="cuenta">Bancolombia Ahorros:</span> 371 0000 1474<br>
+    <span class="cuenta">Nequi:</span> 311 354 1303<br><br>
+    Envía tu comprobante al WhatsApp <strong>311 354 1303</strong>
+  </div>
+</div>
+
+<footer>
+  Desarrollada por Vibras Positivas HM — Derechos de Autor Reservados
+</footer>
+
+<script>
+  function enviarPedido() {
+    let valido = true;
+
+    const campos = [
+      { id: 'nombre', err: 'err-nombre' },
+      { id: 'telefono', err: 'err-telefono' },
+      { id: 'direccion', err: 'err-direccion' },
+      { id: 'pedido', err: 'err-pedido' },
+    ];
+
+    campos.forEach(c => {
+      const el = document.getElementById(c.id);
+      const msg = document.getElementById(c.err);
+      if (!el.value.trim()) {
+        msg.style.display = 'block';
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+        valido = false;
+      } else {
+        msg.style.display = 'none';
+      }
+    });
+
+    if (!valido) return;
+
+    const nombre = document.getElementById('nombre').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const direccion = document.getElementById('direccion').value.trim();
+    const pedido = document.getElementById('pedido').value.trim();
+    const pago = document.getElementById('pago').value || 'Por definir';
+
+    const mensaje = 
+`🍔 *NUEVO PEDIDO — A BOCADOS*
+
+👤 *Nombre:* ${nombre}
+📱 *Teléfono:* ${telefono}
+📍 *Dirección:* ${direccion}
+
+📋 *Pedido:*
+${pedido}
+
+💳 *Pago:* ${pago}
+
+_Pedido enviado desde la app A Bocados_`;
+
+    const url = `https://wa.me/573113541303?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
+  }
+</script>
+</body>
+</html>
